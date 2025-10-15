@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4">🎮 Добро пожаловать в MMORPG Board!</h1>
+    <p class="lead">Платформа для поиска команды и общения игроков</p>
+    <div class="mt-4">
+        <a href="/board/" class="btn btn-primary btn-lg me-3">📋 Смотреть объявления</a>
+        {% if not user.is_authenticated %}
+            <a href="/accounts/register/" class="btn btn-outline-primary btn-lg">🚀 Присоединиться</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

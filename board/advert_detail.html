@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ advert.title }} - MMORPG Board{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Объявление -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h1 class="card-title h3">{{ advert.title }}</h1>
+                        <div class="text-muted mb-2">
+                            <span class="badge bg-primary">{{ advert.category.name }}</span>
+                            <small class="ms-2">Опубликовано: {{ advert.created_at|date:"d.m.Y H:i" }}</small>
+                        </div>
+                    </div>
+                    {% if user == advert.author %}
+                    <div class="btn-group">
+                        <a href="{% url 'board:advert-update' advert.id %}" class="btn btn-sm btn-outline-secondary">Редактировать</a>
+                        <a href="{% url 'board:advert-delete' advert.id %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="advert-content mb-4">
+                    {{ advert.content|safe }}
+                </div>
+
+                <div class="border-top pt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="text-muted">
+                            <small>Автор: {{ advert.author.username }}</small>
+                        </div>
+                        {% if user.is_authenticated and user != advert.author %}
+                        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#responseModal">
+                            Оставить отклик
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Отклики -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Отклики ({{ advert.responses.count }})</h5>
+            </div>
+            <div class="card-body">
+                {% if advert.responses.all %}
+                    {% for response in advert.responses.all %}
+                    <div class="border-bottom pb-3 mb-3 {% if response.accepted %}border-success bg-light rounded p-3{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">{{ response.author.username }}</h6>
+                                <p class="mb-1">{{ response.text }}</p>
+                                <small class="text-muted">{{ response.created_at|date:"d.m.Y H:i" }}</small>
+                            </div>
+                            {% if response.accepted %}
+                            <span class="badge bg-success">Принят</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center py-3">Пока нет откликов</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Боковая панель -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Об авторе</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center"
+                         style="width: 60px; height: 60px; font-size: 1.5rem;">
+                        {{ advert.author.username|first|upper }}
+                    </div>
+                </div>
+                <h6>{{ advert.author.username }}</h6>
+                <p class="text-muted small">
+                    На сайте с: {{ advert.author.date_joined|date:"d.m.Y" }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Другие объявления автора -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Другие объявления автора</h5>
+            </div>
+            <div class="card-body">
+                {% for other_advert in advert.author.adverts.all|slice:":5" %}
+                    {% if other_advert.id != advert.id %}
+                    <div class="mb-2">
+                        <a href="{% url 'board:advert-detail' other_advert.id %}" class="text-decoration-none">
+                            {{ other_advert.title|truncatewords:5 }}
+                        </a>
+                        <small class="text-muted d-block">{{ other_advert.created_at|date:"d.m.Y" }}</small>
+                    </div>
+                    {% endif %}
+                {% empty %}
+                    <p class="text-muted small">Других объявлений нет</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для отклика -->
+{% if user.is_authenticated and user != advert.author %}
+<div class="modal fade" id="responseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Оставить отклик</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'board:response-create' advert.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="responseText" class="form-label">Ваш отклик</label>
+                        <textarea class="form-control" id="responseText" name="text" rows="4"
+                                  placeholder="Напишите ваш отклик здесь..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Отправить отклик</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

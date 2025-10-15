@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Управление откликами - MMORPG Board{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Управление откликами</h1>
+        </div>
+
+        <!-- Навигация по вкладкам -->
+        <ul class="nav nav-tabs mb-4" id="responseTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="incoming-tab" data-bs-toggle="tab"
+                        data-bs-target="#incoming" type="button" role="tab">
+                    Входящие отклики
+                    <span class="badge bg-secondary ms-1">{{ incoming_responses.count }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="outgoing-tab" data-bs-toggle="tab"
+                        data-bs-target="#outgoing" type="button" role="tab">
+                    Мои отклики
+                    <span class="badge bg-secondary ms-1">{{ outgoing_responses.count }}</span>
+                </button>
+            </li>
+        </ul>
+
+        <!-- Содержимое вкладок -->
+        <div class="tab-content" id="responseTabsContent">
+            <!-- Входящие отклики -->
+            <div class="tab-pane fade show active" id="incoming" role="tabpanel">
+                {% if incoming_responses %}
+                    {% for response in incoming_responses %}
+                    <div class="card mb-3 {% if response.accepted %}border-success{% endif %}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="card-title">
+                                        <a href="{% url 'board:advert-detail' response.advert.id %}"
+                                           class="text-decoration-none">
+                                            {{ response.advert.title }}
+                                        </a>
+                                    </h6>
+                                    <p class="card-text">{{ response.text }}</p>
+                                    <div class="text-muted small">
+                                        От: {{ response.author.username }} •
+                                        {{ response.created_at|date:"d.m.Y H:i" }}
+                                    </div>
+                                </div>
+                                <div class="btn-group ms-3">
+                                    {% if not response.accepted %}
+                                    <form method="post" action="{% url 'board:response-accept' response.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-success">Принять</button>
+                                    </form>
+                                    {% endif %}
+                                    <form method="post" action="{% url 'board:response-delete' response.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                    </form>
+                                </div>
+                            </div>
+                            {% if response.accepted %}
+                            <div class="mt-2">
+                                <span class="badge bg-success">Принят</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <h5>Нет входящих откликов</h5>
+                        <p class="text-muted">Здесь появятся отклики на ваши объявления</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Исходящие отклики -->
+            <div class="tab-pane fade" id="outgoing" role="tabpanel">
+                {% if outgoing_responses %}
+                    {% for response in outgoing_responses %}
+                    <div class="card mb-3 {% if response.accepted %}border-success{% endif %}">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <a href="{% url 'board:advert-detail' response.advert.id %}"
+                                   class="text-decoration-none">
+                                    {{ response.advert.title }}
+                                </a>
+                            </h6>
+                            <p class="card-text">{{ response.text }}</p>
+                            <div class="text-muted small">
+                                {{ response.created_at|date:"d.m.Y H:i" }}
+                                {% if response.accepted %}
+                                • <span class="text-success">Принят автором</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <h5>Вы еще не оставляли откликов</h5>
+                        <p class="text-muted">Ваши отклики на объявления других пользователей появятся здесь</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

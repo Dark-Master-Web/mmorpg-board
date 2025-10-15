@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Все объявления - MMORPG Board{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1 class="mb-4">🎮 Объявления сообщества</h1>
+
+        <!-- Фильтры и поиск -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-6">
+                        <select name="category" class="form-select">
+                            <option value="">Все категории</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}"
+                                    {% if request.GET.category == category.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" name="search" class="form-control"
+                               placeholder="Поиск..." value="{{ request.GET.search }}">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Найти</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Список объявлений -->
+        {% for advert in adverts %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="card-title">
+                            <a href="{% url 'board:advert_detail' advert.pk %}" class="text-decoration-none">
+                                {{ advert.title }}
+                            </a>
+                        </h5>
+                        <span class="badge bg-secondary">{{ advert.category.name }}</span>
+                    </div>
+
+                    <p class="card-text text-muted">
+                        <small>
+                            Автор: {{ advert.author.username }} |
+                            {{ advert.created_at|date:"d.m.Y H:i" }}
+                            {% if advert.updated_at != advert.created_at %}
+                                (обновлено: {{ advert.updated_at|date:"d.m.Y H:i" }})
+                            {% endif %}
+                        </small>
+                    </p>
+
+                    <div class="advert-content">
+                        {{ advert.content|safe|truncatewords:30 }}
+                    </div>
+
+                    <div class="mt-2">
+                        <span class="badge bg-light text-dark">
+                            Откликов: {{ advert.responses.count }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="alert alert-info">
+                Объявления не найдены.
+                {% if user.is_authenticated %}
+                    <a href="{% url 'board:advert_create' %}">Создайте первое объявление!</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Войдите</a>, чтобы создать объявление.
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <!-- Пагинация -->
+        {% if is_paginated %}
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Назад</a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Вперед</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+
+    <!-- Боковая панель -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Категории</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="{% url 'board:advert_list' %}"
+                       class="list-group-item list-group-item-action {% if not request.GET.category %}active{% endif %}">
+                        Все категории
+                    </a>
+                    {% for category in categories %}
+                        <a href="?category={{ category.id }}"
+                           class="list-group-item list-group-item-action {% if request.GET.category == category.id|stringformat:'i' %}active{% endif %}">
+                            {{ category.name }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {% if user.is_authenticated %}
+            <div class="card mt-4">
+                <div class="card-body text-center">
+                    <a href="{% url 'board:advert_create' %}" class="btn btn-primary btn-lg">
+                        📝 Создать объявление
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

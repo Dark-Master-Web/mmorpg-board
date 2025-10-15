@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Вход - MMORPG Board{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-dark text-white py-3">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-sign-in-alt fa-lg me-3"></i>
+                    <h4 class="mb-0">Вход в систему</h4>
+                </div>
+                <p class="mb-0 mt-1 text-light opacity-75 small">
+                    Войдите в свой аккаунт MMORPG Board
+                </p>
+            </div>
+
+            <div class="card-body p-4">
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Ошибка входа!</strong> Неправильное имя пользователя или пароль.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label fw-bold">
+                            <i class="fas fa-user me-2 text-primary"></i>Имя пользователя
+                        </label>
+                        <input type="text" name="username" class="form-control" id="id_username" required
+                               placeholder="Введите ваше имя пользователя">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label fw-bold">
+                            <i class="fas fa-lock me-2 text-primary"></i>Пароль
+                        </label>
+                        <input type="password" name="password" class="form-control" id="id_password" required
+                               placeholder="Введите ваш пароль">
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg py-2">
+                            <i class="fas fa-sign-in-alt me-2"></i>
+                            Войти в систему
+                        </button>
+                    </div>
+                </form>
+
+                <div class="mt-4 pt-3 border-top text-center">
+                    <p class="text-muted mb-2">Еще нет аккаунта?</p>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Создать аккаунт
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Тестовые данные -->
+        <div class="card mt-4 border-0 bg-light">
+            <div class="card-body text-center">
+                <h6 class="mb-3"><i class="fas fa-vial me-2 text-info"></i>Тестовые данные</h6>
+                <div class="row">
+                    <div class="col-12">
+                        <p class="small text-muted mb-1"><strong>Логин:</strong> testuser</p>
+                        <p class="small text-muted mb-0"><strong>Пароль:</strong> testpass123</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    border-radius: 15px;
+}
+.form-control {
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+    padding: 12px 15px;
+    font-size: 14px;
+}
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.1);
+}
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+</style>
+{% endblock %}

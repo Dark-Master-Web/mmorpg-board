@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация - MMORPG Board{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-dark text-white py-3">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-user-plus fa-lg me-3"></i>
+                    <h4 class="mb-0">Создание аккаунта</h4>
+                </div>
+                <p class="mb-0 mt-1 text-light opacity-75 small">
+                    Присоединяйтесь к сообществу MMORPG игроков
+                </p>
+            </div>
+
+            <div class="card-body p-4">
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Ошибка регистрации!</strong> Пожалуйста, проверьте введенные данные.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <label for="{{ form.username.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-user me-2 text-primary"></i>Имя пользователя
+                                </label>
+                                {{ form.username }}
+                                {% if form.username.errors %}
+                                <div class="text-danger small mt-1">
+                                    <i class="fas fa-times-circle me-1"></i>
+                                    {{ form.username.errors }}
+                                </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Только буквы, цифры и символы @/./+/-/_
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label fw-bold">
+                            <i class="fas fa-envelope me-2 text-primary"></i>Email адрес
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <div class="text-danger small mt-1">
+                            <i class="fas fa-times-circle me-1"></i>
+                            {{ form.email.errors }}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">
+                            На этот email придет код подтверждения
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.password1.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-lock me-2 text-primary"></i>Пароль
+                                </label>
+                                {{ form.password1 }}
+                                {% if form.password1.errors %}
+                                <div class="text-danger small mt-1">
+                                    <i class="fas fa-times-circle me-1"></i>
+                                    {{ form.password1.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.password2.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-lock me-2 text-primary"></i>Подтверждение
+                                </label>
+                                {{ form.password2 }}
+                                {% if form.password2.errors %}
+                                <div class="text-danger small mt-1">
+                                    <i class="fas fa-times-circle me-1"></i>
+                                    {{ form.password2.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg py-2">
+                            <i class="fas fa-user-plus me-2"></i>
+                            Создать аккаунт
+                        </button>
+                    </div>
+                </form>
+
+                <div class="mt-4 pt-3 border-top text-center">
+                    <p class="text-muted mb-2">Уже есть аккаунт?</p>
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        Войти в систему
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Дополнительная информация -->
+        <div class="card mt-4 border-0 bg-light">
+            <div class="card-body text-center">
+                <h6 class="mb-2"><i class="fas fa-shield-alt me-2 text-success"></i>Безопасная регистрация</h6>
+                <p class="small text-muted mb-0">
+                    Ваши данные защищены. После регистрации потребуется подтверждение email.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    border-radius: 15px;
+}
+.form-control {
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.1);
+}
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+}
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+</style>
+{% endblock %}

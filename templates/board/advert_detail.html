@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ advert.title }} - MMORPG Board{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Объявление -->
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h1 class="card-title h3">{{ advert.title }}</h1>
+                    <span class="badge bg-secondary">{{ advert.category.name }}</span>
+                </div>
+
+                <div class="text-muted mb-3">
+                    <small>
+                        Автор: {{ advert.author.username }} |
+                        Создано: {{ advert.created_at|date:"d.m.Y H:i" }}
+                        {% if advert.updated_at != advert.created_at %}
+                            | Обновлено: {{ advert.updated_at|date:"d.m.Y H:i" }}
+                        {% endif %}
+                    </small>
+                </div>
+
+                <div class="advert-content mb-4">
+                    {{ advert.content|safe }}
+                </div>
+
+                <!-- Кнопки управления для автора -->
+                {% if user == advert.author %}
+                    <div class="btn-group">
+                        <a href="/board/advert/{{ advert.pk }}/edit/" class="btn btn-outline-primary btn-sm">
+                            ✏️ Редактировать
+                        </a>
+                        <a href="/board/advert/{{ advert.pk }}/delete/" class="btn btn-outline-danger btn-sm">
+                            🗑️ Удалить
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Форма отклика -->
+        {% if user.is_authenticated and user != advert.author %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">💬 Оставить отклик</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/board/response/create/{{ advert.id }}/">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <textarea name="text" class="form-control" rows="4"
+                                      placeholder="Напишите ваш отклик здесь..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Отправить отклик</button>
+                    </form>
+                </div>
+            </div>
+        {% elif not user.is_authenticated %}
+            <div class="alert alert-info mt-4">
+                <a href="/accounts/login/">Войдите</a>, чтобы оставить отклик на это объявление.
+            </div>
+        {% endif %}
+
+        <!-- Список откликов -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    📨 Отклики
+                    <span class="badge bg-secondary">{{ responses.count }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for response in responses %}
+                    <div class="border-bottom pb-3 mb-3 {% if response.is_accepted %}response-accepted{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ response.author.username }}</strong>
+                                <small class="text-muted"> - {{ response.created_at|date:"d.m.Y H:i" }}</small>
+                                {% if response.is_accepted %}
+                                    <span class="badge bg-success ms-2">✅ Принят</span>
+                                {% endif %}
+                            </div>
+                            {% if user == advert.author and not response.is_accepted %}
+                                <form method="post" action="/board/response/{{ response.pk }}/accept/">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-success btn-sm">Принять</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                        <p class="mt-2 mb-0">{{ response.text }}</p>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">Пока нет откликов.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Боковая панель -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if user.is_authenticated and user != advert.author %}
+                    <a href="/board/advert/create/" class="btn btn-primary w-100 mb-2">
+                        📝 Создать свое объявление
+                    </a>
+                {% endif %}
+                <a href="/board/" class="btn btn-outline-secondary w-100">
+                    ← Назад к списку
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

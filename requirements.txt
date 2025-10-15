@@ -1,0 +1,74 @@
+# Django Core
+Django==5.2.6
+asgiref==3.9.1
+sqlparse==0.5.3
+
+# Database & Images
+Pillow==11.3.0
+
+# Rich Text Editor
+django-ckeditor==6.7.3
+django-js-asset==3.1.2
+
+# Authentication (если используется)
+django-allauth==65.11.2
+PyJWT==2.10.1
+
+# REST API (если используется)
+djangorestframework==3.16.1
+Markdown==3.9
+
+# Filtering
+django-filter==25.1
+
+# Celery & Async Tasks (если используется)
+celery==5.3.4
+django-celery-beat==2.8.1
+django-celery-results==2.5.1
+redis==5.0.1
+kombu==5.5.4
+amqp==5.3.1
+billiard==4.2.2
+vine==5.1.0
+
+# Scheduler
+APScheduler==3.11.0
+django-apscheduler==0.7.0
+cron_descriptor==2.0.6
+python-crontab==3.3.0
+
+# Internationalization (если используется)
+django-modeltranslation==0.19.17
+django-timezone-field==7.1
+
+# Utilities
+python-dateutil==2.9.0
+pytz==2025.2
+tzdata==2025.2
+tzlocal==5.3.1
+click==8.3.0
+packaging==25.0
+six==1.17.0
+
+# Security
+cryptography==46.0.2
+cffi==2.0.0
+pycparser==2.23
+certifi==2025.10.5
+
+# HTTP & Networking
+requests==2.32.5
+urllib3==2.5.0
+charset-normalizer==3.4.3
+idna==3.10
+
+# CLI & Shell
+click-repl==0.3.0
+click-didyoumean==0.3.1
+click-plugins==1.1.1.2
+prompt_toolkit==3.0.52
+wcwidth==0.2.14
+colorama==0.4.6
+
+# Typing
+typing_extensions==4.15.0

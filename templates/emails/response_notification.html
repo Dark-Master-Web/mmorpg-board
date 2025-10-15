@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #6f42c1, #8b5cf6);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .content {
+            padding: 30px;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #666;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+        .button {
+            display: inline-block;
+            background: #6f42c1;
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            margin: 15px 0;
+        }
+        .response-card {
+            background: #f8f9fa;
+            border-left: 4px solid #6f42c1;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .user-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 MMORPG Board</h1>
+            <p>Доска объявлений для игроков</p>
+        </div>
+
+        <div class="content">
+            <h2>Новый отклик на ваше объявление! 🎉</h2>
+
+            <div class="user-info">
+                <p><strong>Пользователь:</strong> {{ response.author.username }}</p>
+                <p><strong>Объявление:</strong> "{{ advert.title }}"</p>
+                <p><strong>Категория:</strong> {{ advert.category.name }}</p>
+            </div>
+
+            <div class="response-card">
+                <h3 style="margin-top: 0; color: #6f42c1;">Текст отклика:</h3>
+                <p style="font-size: 16px; line-height: 1.6;">{{ response.text }}</p>
+                <p style="color: #666; font-size: 14px;">
+                    <strong>Дата отправки:</strong> {{ response.created_at|date:"d.m.Y в H:i" }}
+                </p>
+            </div>
+
+            <p>Вы можете принять или отклонить этот отклик в личном кабинете.</p>
+
+            <div style="text-align: center;">
+                <a href="http://{{ domain }}{% url 'board:response_manage' %}" class="button">
+                    📨 Перейти к управлению откликами
+                </a>
+            </div>
+
+            <p style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #e9ecef;">
+                <small>
+                    Если кнопка не работает, скопируйте и вставьте в браузер следующую ссылку:<br>
+                    <code style="color: #6f42c1;">http://{{ domain }}{% url 'board:response_manage' %}</code>
+                </small>
+            </p>
+        </div>
+
+        <div class="footer">
+            <p>Это автоматическое уведомление. Пожалуйста, не отвечайте на это письмо.</p>
+            <p>© 2025 MMORPG Board. Все права защищены.</p>
+        </div>
+    </div>
+</body>
+</html>
